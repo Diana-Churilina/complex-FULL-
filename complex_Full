@@ -1,0 +1,204 @@
+#include <iostream>
+#include <cmath>
+#include <cstdio>
+
+class complex {
+    double re, im;
+public:
+    complex(double Re = 0, double Im = 0) : re(Re), im(Im) {}
+    double getRe() const { return re; };
+    void setRe(double Re) { re = Re; };
+    double getIm() const { return im; };
+    void setIm(double Im) { im = Im; };
+
+    bool operator==(const complex& x) const {
+        return re == x.re && im == x.im;
+    }
+    bool operator!=(const complex& x) const {
+        return !(*this == x);
+    }
+    double mod() const {
+        return std::sqrt(re * re + im * im);
+    }
+    operator const char* () const
+    {
+        static char buf[50];
+        if (im >= 0)
+        {
+            std::snprintf(buf, sizeof(buf), "%.2f + %.2fi", re, im);
+        }
+        else
+        {
+            std::snprintf(buf, sizeof(buf), "%.2f - %.2fi", re, -im);
+        }
+        return buf;
+    }
+    complex operator - () const
+    {
+        return complex(re, -im);
+    }
+    complex operator + (const complex& x)
+    {
+        return complex(re + x.re, im + x.im);
+    }
+    complex& operator+=(const complex& x)
+    {
+        re += x.re;
+        im += x.im;
+        return *this;
+    }
+    complex operator-(const complex& x) const {
+        return complex(re - x.re, im - x.im);
+    }
+    complex& operator-=(const complex& x) {
+        re -= x.re;
+        im -= x.im;
+        return *this;
+    }
+    complex operator * (const complex& x) const {
+        double newRe = re * x.re - im * x.im;
+        double newIm = re * x.im + im * x.re;
+        return complex(newRe, newIm);
+    }
+    complex& operator *= (const complex& x) {
+        double newRe = re * x.re - im * x.im;
+        double newIm = re * x.im + im * x.re;
+        re = newRe;
+        im = newIm;
+        return *this;
+    }
+    complex operator / (const complex& x) const
+    {
+        double div = x.re * x.re + x.im * x.im;
+        if (div == 0)
+        {
+            std::cout << "Ошибка: попытка деления на 0" << std::endl;
+            return complex(0, 0);
+        }
+        else
+        {
+            double newRe = (re * x.re + im * x.im) / div;
+            double newIm = (im * x.re - re * x.im) / div;
+            return complex(newRe, newIm);
+        }
+    }
+    complex& operator /= (const complex& x)
+    {
+        double div = x.re * x.re + x.im * x.im;
+        if (div == 0)
+        {
+            std::cout << "Ошибка: попытка деления на 0" << std::endl;
+            return *this;
+        }
+        else
+        {
+            double newRe = (re * x.re + im * x.im) / div;
+            double newIm = (im * x.re - re * x.im) / div;
+            re = newRe;
+            im = newIm;
+
+            return *this;
+        }
+    }
+    void complexInput()
+    {
+        std::cout << "re: ";
+        std::cin >> re;
+
+        std::cout << "im: ";
+        std::cin >> im;
+    }
+    void complexOutput() const {
+        if (im >= 0)
+            std::cout << re << "+" << im << "i";
+        else
+            std::cout << re << "-" << -im << "i";
+    }
+};
+
+int main()
+{
+    setlocale(LC_ALL, "RUS");
+
+    complex z1(3, 4);
+    complex z2;
+    std::cout << "Введите комплексное число z2: " << std::endl;
+    z2.complexInput();
+    complex z3;
+
+    std::cout << "z1 = ";
+    z1.complexOutput();
+    std::cout << std::endl;
+
+    std::cout << "z2 = ";
+    z2.complexOutput();
+    std::cout << std::endl;
+
+
+    z3 = z1 + z2;
+    std::cout << "z1 + z2 = ";
+    z3.complexOutput();
+    std::cout << std::endl;
+
+    z3 = z1 - z2;
+    std::cout << "z1 - z2 = ";
+    z3.complexOutput();
+    std::cout << std::endl;
+
+    z3 = z1 * z2;
+    std::cout << "z1 * z2 = ";
+    z3.complexOutput();
+    std::cout << std::endl;
+
+    z3 = z1 / z2;
+    std::cout << "z1 / z2 = ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    z3 = z1;
+    z3 += z2;
+    std::cout << "z3=z1; z3 += z2: ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    z3 = z1;
+    z3 -= z2;
+    std::cout << "z3=z1; z3 -= z2: ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    z3 = z1;
+    z3 *= z2;
+    std::cout << "z3=z1; z3 *= z2: ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    z3 = z1;
+    z3 /= z2;
+    std::cout << "z3=z1; z3 /= z2: ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    z3 = -z1;
+    std::cout << "z3 = -z1: ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    std::cout << "Модуль z1 = " << z1.mod() << std::endl;
+
+    std::cout << "z1 == z2: " << (z1 == z2 ? "правда" : "ложь") << std::endl;
+    std::cout << "z1 != z2: " << (z1 != z2 ? "правда" : "ложь") << std::endl;
+
+    std::cout << "z1.getRe() = " << z1.getRe() << " z1.getIm() = " << z1.getIm() << std::endl;
+    z3.setRe(7);
+    z2.setIm(-2);
+    std::cout << "После z3.setRe(7), z2.setIm(-2), z3 = ";
+    z3.complexOutput();
+    std::cout << std::endl;
+    
+    const char* stroka1 = z1;
+    const char* stroka2 = z2;
+    std::cout << "z1 -> stroka1: " << stroka1 << std::endl;
+    std::cout << "z2 -> stroka2: " << stroka2 << std::endl;
+    return 0;
+}
